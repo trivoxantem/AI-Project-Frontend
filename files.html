@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recent Files - CyberShield AI</title>
+  <style>
+    :root {
+      --background: 222 47% 6%;
+      --foreground: 210 40% 98%;
+      --card: 222 47% 8%;
+      --secondary: 217 33% 17%;
+      --muted-foreground: 215 20% 65%;
+      --border: 217 33% 17%;
+      --success: 142 76% 36%;
+      --warning: 38 92% 50%;
+      --destructive: 0 84% 60%;
+      --cyber-purple: 262 83% 58%;
+      --cyber-blue: 199 89% 48%;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, hsl(222 47% 6%) 0%, hsl(222 47% 11%) 50%, hsl(262 47% 11%) 100%);
+      color: hsl(var(--foreground));
+      min-height: 100vh;
+    }
+    .app-container { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 280px; background: hsl(var(--card) / 0.5); backdrop-filter: blur(12px);
+      border-right: 1px solid hsl(var(--border)); padding: 1.5rem; position: fixed; height: 100vh;
+    }
+    .sidebar-logo { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; margin-bottom: 2rem; }
+    .sidebar-logo .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .sidebar-logo h1 {
+      font-size: 1.25rem; font-weight: 700;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-section { margin-bottom: 1.5rem; }
+    .nav-section-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: hsl(var(--muted-foreground)); padding: 0.5rem; }
+    .nav-link {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.5rem;
+      color: hsl(var(--muted-foreground)); text-decoration: none; transition: all 0.2s; margin-bottom: 0.25rem;
+    }
+    .nav-link:hover { background: hsl(var(--secondary)); color: hsl(var(--foreground)); }
+    .nav-link.active {
+      background: linear-gradient(135deg, hsl(var(--cyber-purple) / 0.2), hsl(var(--cyber-blue) / 0.2));
+      color: hsl(var(--foreground)); border: 1px solid hsl(var(--cyber-purple) / 0.3);
+    }
+    .nav-link svg { width: 20px; height: 20px; }
+    .main-content { flex: 1; margin-left: 280px; display: flex; flex-direction: column; }
+    .header {
+      background: hsl(var(--card) / 0.5); backdrop-filter: blur(12px);
+      border-bottom: 1px solid hsl(var(--border)); padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 40;
+    }
+    .header-title h2 { font-size: 1.5rem; font-weight: 700; }
+    .header-title p { color: hsl(var(--muted-foreground)); font-size: 0.875rem; }
+    .header-actions { display: flex; align-items: center; gap: 1rem; }
+    .search-box {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); border-radius: 0.5rem; padding: 0.5rem 1rem;
+    }
+    .search-box input { background: transparent; border: none; outline: none; color: hsl(var(--foreground)); width: 200px; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      display: flex; align-items: center; justify-content: center; font-weight: 600;
+    }
+    .page-content { padding: 2rem; flex: 1; }
+    .glass-card {
+      background: hsl(var(--card) / 0.5); backdrop-filter: blur(12px);
+      border: 1px solid hsl(var(--border)); border-radius: 1rem; padding: 1.5rem;
+    }
+    .filters { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid hsl(var(--border));
+      background: transparent; color: hsl(var(--foreground)); cursor: pointer; transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue))); border-color: transparent;
+    }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { text-align: left; padding: 1rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: hsl(var(--muted-foreground)); border-bottom: 1px solid hsl(var(--border)); position: sticky; top: 0; background: hsl(var(--card)); }
+    .data-table td { padding: 1rem; border-bottom: 1px solid hsl(var(--border)); }
+    .data-table tr:hover { background: hsl(var(--secondary) / 0.5); }
+    .data-table tr:nth-child(even) { background: hsl(var(--secondary) / 0.2); }
+    .badge { display: inline-flex; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+    .badge.safe { background: hsl(var(--success) / 0.2); color: hsl(var(--success)); }
+    .badge.suspicious { background: hsl(var(--warning) / 0.2); color: hsl(var(--warning)); }
+    .badge.threat { background: hsl(var(--destructive) / 0.2); color: hsl(var(--destructive)); }
+    .file-icon { width: 32px; height: 32px; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; }
+    .file-icon.doc { background: hsl(199, 89%, 48%, 0.2); color: hsl(var(--cyber-blue)); }
+    .file-icon.exe { background: hsl(var(--destructive) / 0.2); color: hsl(var(--destructive)); }
+    .file-icon.zip { background: hsl(var(--warning) / 0.2); color: hsl(var(--warning)); }
+    .file-icon.img { background: hsl(var(--success) / 0.2); color: hsl(var(--success)); }
+    .file-icon.script { background: hsl(var(--cyber-purple) / 0.2); color: hsl(var(--cyber-purple)); }
+    .action-btn {
+      width: 32px; height: 32px; border-radius: 0.5rem; border: none;
+      background: transparent; color: hsl(var(--foreground)); cursor: pointer; transition: all 0.2s;
+    }
+    .action-btn:hover { background: hsl(var(--secondary)); }
+    .pagination { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem; }
+    .page-btn {
+      width: 36px; height: 36px; border-radius: 0.5rem; border: 1px solid hsl(var(--border));
+      background: transparent; color: hsl(var(--foreground)); cursor: pointer;
+    }
+    .page-btn.active { background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue))); border-color: transparent; }
+    .table-wrapper { max-height: 600px; overflow-y: auto; }
+    @media (max-width: 1024px) { .sidebar { display: none; } .main-content { margin-left: 0; } }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></div>
+        <h1>CyberShield AI</h1>
+      </div>
+      <nav>
+        <div class="nav-section">
+          <div class="nav-section-title">Main Menu</div>
+          <a href="dashboard.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>Dashboard</a>
+          <a href="scans.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>Total Scans</a>
+          <a href="threats.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>Threats</a>
+          <a href="alerts.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>Alerts</a>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Analytics</div>
+          <a href="accuracy.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>Model Accuracy</a>
+          <a href="traffic.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>Traffic</a>
+          <a href="files.html" class="nav-link active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>Recent Files</a>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">System</div>
+          <a href="settings.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>Settings</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div class="header-title">
+          <h2>Recent Files</h2>
+          <p>View all recently scanned files</p>
+        </div>
+        <div class="header-actions">
+          <div class="search-box">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" placeholder="Search files..." id="searchInput">
+          </div>
+          <div class="avatar">JD</div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <div class="glass-card">
+          <div class="filters">
+            <button class="filter-btn active" data-filter="all">All Files</button>
+            <button class="filter-btn" data-filter="safe">Safe</button>
+            <button class="filter-btn" data-filter="suspicious">Suspicious</button>
+            <button class="filter-btn" data-filter="threat">Threats</button>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table" id="filesTable">
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Type</th>
+                  <th>Size</th>
+                  <th>Status</th>
+                  <th>Scanned</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-status="safe"><td><div style="display:flex;align-items:center;gap:0.75rem;"><div class="file-icon doc"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></div>invoice_2024.pdf</div></td><td>PDF</td><td>2.4 MB</td><td><span class="badge safe">Safe</span></td><td>2 min ago</td><td><button class="action-btn" title="Download"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button></td></tr>
+                <tr data-status="threat"><td><div style="display:flex;align-items:center;gap:0.75rem;"><div class="file-icon exe"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg></div>setup.exe</div></td><td>Executable</td><td>15.8 MB</td><td><span class="badge threat">Threat</span></td><td>15 min ago</td><td><button class="action-btn" title="View Details"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button></td></tr>
+                <tr data-status="safe"><td><div style="display:flex;align-items:center;gap:0.75rem;"><div class="file-icon doc"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></div>report_q4.xlsx</div></td><td>Spreadsheet</td><td>1.2 MB</td><td><span class="badge safe">Safe</span></td><td>1 hour ago</td><td><button class="action-btn" title="Download"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button></td></tr>
+                <tr data-status="suspicious"><td><div style="display:flex;align-items:center;gap:0.75rem;"><div class="file-icon script"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg></div>unknown_script.js</div></td><td>JavaScript</td><td>45 KB</td><td><span class="badge suspicious">Suspicious</span></td><td>2 hours ago</td><td><button class="action-btn" title="View Details"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button></td></tr>
+                <tr data-status="safe"><td><div style="display:flex;align-items:center;gap:0.75rem;"><div class="file-icon doc"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></div>presentation.pptx</div></td><td>PowerPoint</td><td>8.5 MB</td><td><span class="badge safe">Safe</span></td><td>3 hours ago</td><td><button class="action-btn" title="Download"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button></td></tr>
+                <tr data-status="safe"><td><div style="display:flex;align-items:center;gap:0.75rem;"><div class="file-icon zip"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg></div>data_backup.zip</div></td><td>Archive</td><td>156 MB</td><td><span class="badge safe">Safe</span></td><td>5 hours ago</td><td><button class="action-btn" title="Download"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button></td></tr>
+                <tr data-status="suspicious"><td><div style="display:flex;align-items:center;gap:0.75rem;"><div class="file-icon doc"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></div>macro_doc.docm</div></td><td>Word Macro</td><td>890 KB</td><td><span class="badge suspicious">Suspicious</span></td><td>6 hours ago</td><td><button class="action-btn" title="View Details"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button></td></tr>
+                <tr data-status="safe"><td><div style="display:flex;align-items:center;gap:0.75rem;"><div class="file-icon img"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></div>product_photo.jpg</div></td><td>Image</td><td>3.2 MB</td><td><span class="badge safe">Safe</span></td><td>8 hours ago</td><td><button class="action-btn" title="Download"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn">...</button>
+            <button class="page-btn">10</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('#filesTable tbody tr').forEach(row => {
+          row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
+        });
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const search = e.target.value.toLowerCase();
+      document.querySelectorAll('#filesTable tbody tr').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(search) ? '' : 'none';
+      });
+    });
+  </script>
+</body>
+</html>

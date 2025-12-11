@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - CyberShield AI</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --background: 222 47% 6%;
+      --foreground: 210 40% 98%;
+      --card: 222 47% 8%;
+      --card-foreground: 210 40% 98%;
+      --primary: 262 83% 58%;
+      --primary-foreground: 210 40% 98%;
+      --secondary: 217 33% 17%;
+      --secondary-foreground: 210 40% 98%;
+      --muted: 217 33% 17%;
+      --muted-foreground: 215 20% 65%;
+      --accent: 217 33% 17%;
+      --accent-foreground: 210 40% 98%;
+      --destructive: 0 84% 60%;
+      --destructive-foreground: 210 40% 98%;
+      --border: 217 33% 17%;
+      --input: 217 33% 17%;
+      --ring: 262 83% 58%;
+      --success: 142 76% 36%;
+      --warning: 38 92% 50%;
+      --cyber-blue: 199 89% 48%;
+      --cyber-purple: 262 83% 58%;
+      --cyber-teal: 172 66% 50%;
+      --cyber-orange: 25 95% 53%;
+      --cyber-pink: 330 81% 60%;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, hsl(222 47% 6%) 0%, hsl(222 47% 11%) 50%, hsl(262 47% 11%) 100%);
+      color: hsl(var(--foreground));
+      min-height: 100vh;
+    }
+    .app-container { display: flex; min-height: 100vh; }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: hsl(var(--card) / 0.5);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid hsl(var(--border));
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      z-index: 50;
+    }
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    .sidebar-logo .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sidebar-logo h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-section { margin-bottom: 1.5rem; }
+    .nav-section-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: hsl(var(--muted-foreground));
+      padding: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      color: hsl(var(--muted-foreground));
+      text-decoration: none;
+      transition: all 0.2s;
+      margin-bottom: 0.25rem;
+    }
+    .nav-link:hover {
+      background: hsl(var(--secondary));
+      color: hsl(var(--foreground));
+    }
+    .nav-link.active {
+      background: linear-gradient(135deg, hsl(var(--cyber-purple) / 0.2), hsl(var(--cyber-blue) / 0.2));
+      color: hsl(var(--foreground));
+      border: 1px solid hsl(var(--cyber-purple) / 0.3);
+    }
+    .nav-link svg { width: 20px; height: 20px; }
+    
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Header */
+    .header {
+      background: hsl(var(--card) / 0.5);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid hsl(var(--border));
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-title h2 { font-size: 1.5rem; font-weight: 700; }
+    .header-title p { color: hsl(var(--muted-foreground)); font-size: 0.875rem; }
+    .header-actions { display: flex; align-items: center; gap: 1rem; }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: hsl(var(--secondary));
+      border: 1px solid hsl(var(--border));
+      border-radius: 0.5rem;
+      padding: 0.5rem 1rem;
+    }
+    .search-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: hsl(var(--foreground));
+      width: 200px;
+    }
+    .search-box input::placeholder { color: hsl(var(--muted-foreground)); }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 0.5rem;
+      background: hsl(var(--secondary));
+      border: 1px solid hsl(var(--border));
+      color: hsl(var(--foreground));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .icon-btn:hover { background: hsl(var(--accent)); }
+    .notification-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 18px;
+      height: 18px;
+      background: hsl(var(--destructive));
+      border-radius: 50%;
+      font-size: 0.625rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+    
+    /* Page Content */
+    .page-content { padding: 2rem; flex: 1; }
+    
+    /* Cards */
+    .glass-card {
+      background: hsl(var(--card) / 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid hsl(var(--border));
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: hsl(var(--card) / 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid hsl(var(--border));
+      border-radius: 1rem;
+      padding: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: all 0.3s;
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -20px hsl(var(--cyber-purple) / 0.3);
+    }
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stat-icon.purple { background: linear-gradient(135deg, hsl(var(--cyber-purple) / 0.2), hsl(var(--cyber-blue) / 0.2)); color: hsl(var(--cyber-purple)); }
+    .stat-icon.red { background: hsl(var(--destructive) / 0.2); color: hsl(var(--destructive)); }
+    .stat-icon.yellow { background: hsl(var(--warning) / 0.2); color: hsl(var(--warning)); }
+    .stat-icon.green { background: hsl(var(--success) / 0.2); color: hsl(var(--success)); }
+    .stat-content h3 { font-size: 1.75rem; font-weight: 700; }
+    .stat-content p { color: hsl(var(--muted-foreground)); font-size: 0.875rem; }
+    .stat-trend { font-size: 0.75rem; margin-top: 0.25rem; }
+    .stat-trend.up { color: hsl(var(--success)); }
+    .stat-trend.down { color: hsl(var(--destructive)); }
+    
+    /* Tables */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th {
+      text-align: left;
+      padding: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: hsl(var(--muted-foreground));
+      border-bottom: 1px solid hsl(var(--border));
+    }
+    .data-table td { padding: 1rem; border-bottom: 1px solid hsl(var(--border)); }
+    .data-table tr:hover { background: hsl(var(--secondary) / 0.5); }
+    
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .badge.safe { background: hsl(var(--success) / 0.2); color: hsl(var(--success)); }
+    .badge.suspicious { background: hsl(var(--warning) / 0.2); color: hsl(var(--warning)); }
+    .badge.threat { background: hsl(var(--destructive) / 0.2); color: hsl(var(--destructive)); }
+    
+    /* File Upload */
+    .upload-zone {
+      border: 2px dashed hsl(var(--border));
+      border-radius: 1rem;
+      padding: 3rem;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: hsl(var(--cyber-purple));
+      background: hsl(var(--cyber-purple) / 0.05);
+    }
+    .upload-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 1rem;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple) / 0.2), hsl(var(--cyber-blue) / 0.2));
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .upload-icon svg { width: 32px; height: 32px; color: hsl(var(--cyber-purple)); }
+    
+    /* Progress */
+    .progress-bar {
+      height: 8px;
+      background: hsl(var(--secondary));
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-bar .fill {
+      height: 100%;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      transition: width 0.3s;
+    }
+    
+    /* Grid */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-100%); }
+      .main-content { margin-left: 0; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+        </div>
+        <h1>CyberShield AI</h1>
+      </div>
+      
+      <nav>
+        <div class="nav-section">
+          <div class="nav-section-title">Main Menu</div>
+          <a href="{% url 'dashboard.index' %}" class="nav-link active">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
+            Dashboard
+          </a>
+          <a href="{% url 'file_scanner.history' %}" class="nav-link">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+            Total Scans
+          </a>
+          <a href="{% url 'threat_detection.scan_file' %}" class="nav-link">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            Threats
+          </a>
+          <a href="" class="nav-link">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+            Alerts
+          </a>
+        </div>
+        
+        <div class="nav-section">
+          <div class="nav-section-title">Analytics</div>
+          <a href="accuracy.html" class="nav-link">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            Model Accuracy
+          </a>
+          <a href="traffic.html" class="nav-link">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+            Traffic
+          </a>
+          <a href="files.html" class="nav-link">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+            Recent Files
+          </a>
+        </div>
+        
+        <div class="nav-section">
+          <div class="nav-section-title">System</div>
+          <a href="settings.html" class="nav-link">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            Settings
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-title">
+          <h2>Dashboard</h2>
+          <p>Welcome back! Here's your security overview.</p>
+        </div>
+        <div class="header-actions">
+          <div class="search-box">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" placeholder="Search...">
+          </div>
+          <button class="icon-btn">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+            <span class="notification-badge">3</span>
+          </button>
+          <div class="avatar">JD</div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-content">
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon purple">
+              <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+            </div>
+            <div class="stat-content">
+              <h3>{{ total_scans }}</h3>
+              <p>Total Scans</p>
+              <span class="stat-trend up">↑ {{ scans_trend }} from last week</span>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon red">
+              <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <div class="stat-content">
+              <h3>{{ threats_detected }}</h3>
+              <p>Threats Detected</p>
+              <span class="stat-trend down">↓ {{ threats_trend }} from last week</span>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon yellow">
+              <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+            </div>
+            <div class="stat-content">
+              <h3>{{ active_alerts }}</h3>
+              <p>Active Alerts</p>
+              <span class="stat-trend up">↑ {{ alerts_trend }} new today</span>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div class="stat-content">
+              <h3>{{ model_accuracy }}%</h3>
+              <p>Model Accuracy</p>
+              <span class="stat-trend up">↑ {{ accuracy_trend }} improvement</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Upload & Chart -->
+        <div class="grid-2" style="margin-bottom: 2rem;">
+          <div class="glass-card">
+            <h3 style="margin-bottom: 1rem; font-size: 1.125rem; font-weight: 600;">Upload Files for Scanning</h3>
+            <div class="upload-zone" id="uploadZone">
+              <div class="upload-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+              </div>
+              <p style="color: hsl(var(--foreground)); font-weight: 500; margin-bottom: 0.5rem;">Drag and drop files here</p>
+              <p style="color: hsl(var(--muted-foreground)); font-size: 0.875rem;">or click to browse</p>
+              <input type="file" id="fileInput" multiple style="display: none;">
+            </div>
+            <div id="uploadList" style="margin-top: 1rem;"></div>
+          </div>
+          
+          <div class="glass-card">
+            <h3 style="margin-bottom: 1rem; font-size: 1.125rem; font-weight: 600;">Traffic Overview</h3>
+            <canvas id="trafficChart" height="200"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Files -->
+        <div class="glass-card">
+          <h3 style="margin-bottom: 1rem; font-size: 1.125rem; font-weight: 600;">Recent Files Scanned</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>File Name</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Scanned</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>invoice_2024.pdf</td>
+                <td>PDF</td>
+                <td><span class="badge safe">Safe</span></td>
+                <td>2 minutes ago</td>
+              </tr>
+              <tr>
+                <td>setup.exe</td>
+                <td>Executable</td>
+                <td><span class="badge threat">Threat</span></td>
+                <td>15 minutes ago</td>
+              </tr>
+              <tr>
+                <td>report_q4.xlsx</td>
+                <td>Spreadsheet</td>
+                <td><span class="badge safe">Safe</span></td>
+                <td>1 hour ago</td>
+              </tr>
+              <tr>
+                <td>unknown_script.js</td>
+                <td>JavaScript</td>
+                <td><span class="badge suspicious">Suspicious</span></td>
+                <td>2 hours ago</td>
+              </tr>
+              <tr>
+                <td>presentation.pptx</td>
+                <td>PowerPoint</td>
+                <td><span class="badge safe">Safe</span></td>
+                <td>3 hours ago</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Traffic Chart
+    const ctx = document.getElementById('trafficChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+          label: 'Scans',
+          data: [1200, 1900, 1500, 2100, 1800, 900, 1400],
+          borderColor: 'hsl(262, 83%, 58%)',
+          backgroundColor: 'hsla(262, 83%, 58%, 0.1)',
+          fill: true,
+          tension: 0.4
+        }, {
+          label: 'Threats',
+          data: [5, 8, 3, 12, 6, 2, 4],
+          borderColor: 'hsl(0, 84%, 60%)',
+          backgroundColor: 'hsla(0, 84%, 60%, 0.1)',
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: 'hsl(215, 20%, 65%)' } }
+        },
+        scales: {
+          x: { grid: { color: 'hsla(217, 33%, 17%, 0.5)' }, ticks: { color: 'hsl(215, 20%, 65%)' } },
+          y: { grid: { color: 'hsla(217, 33%, 17%, 0.5)' }, ticks: { color: 'hsl(215, 20%, 65%)' } }
+        }
+      }
+    });
+
+    // File Upload
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadList = document.getElementById('uploadList');
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    function handleFiles(files) {
+      Array.from(files).forEach(file => {
+        const item = document.createElement('div');
+        item.style.cssText = 'background: hsl(217, 33%, 17%); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.5rem;';
+        item.innerHTML = `
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span>${file.name}</span>
+            <span class="badge" id="status-${file.name.replace(/\./g, '-')}">Uploading...</span>
+          </div>
+          <div class="progress-bar"><div class="fill" id="progress-${file.name.replace(/\./g, '-')}" style="width: 0%"></div></div>
+        `;
+        uploadList.appendChild(item);
+        simulateUpload(file.name);
+      });
+    }
+
+    function simulateUpload(fileName) {
+      const id = fileName.replace(/\./g, '-');
+      const progress = document.getElementById(`progress-${id}`);
+      const status = document.getElementById(`status-${id}`);
+      let width = 0;
+      const interval = setInterval(() => {
+        width += Math.random() * 15;
+        if (width >= 100) {
+          width = 100;
+          clearInterval(interval);
+          status.textContent = 'Scanning...';
+          status.style.background = 'hsl(38, 92%, 50%, 0.2)';
+          status.style.color = 'hsl(38, 92%, 50%)';
+          setTimeout(() => {
+            const results = ['Safe', 'Suspicious', 'Threat'];
+            const result = results[Math.floor(Math.random() * results.length)];
+            status.textContent = result;
+            status.className = 'badge ' + result.toLowerCase();
+          }, 1500);
+        }
+        progress.style.width = width + '%';
+      }, 100);
+    }
+  </script>
+</body>
+</html>

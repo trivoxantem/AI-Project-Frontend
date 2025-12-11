@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Accuracy - CyberShield AI</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --background: 222 47% 6%;
+      --foreground: 210 40% 98%;
+      --card: 222 47% 8%;
+      --secondary: 217 33% 17%;
+      --muted-foreground: 215 20% 65%;
+      --border: 217 33% 17%;
+      --success: 142 76% 36%;
+      --warning: 38 92% 50%;
+      --destructive: 0 84% 60%;
+      --cyber-purple: 262 83% 58%;
+      --cyber-blue: 199 89% 48%;
+      --cyber-teal: 172 66% 50%;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, hsl(222 47% 6%) 0%, hsl(222 47% 11%) 50%, hsl(262 47% 11%) 100%);
+      color: hsl(var(--foreground));
+      min-height: 100vh;
+    }
+    .app-container { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 280px; background: hsl(var(--card) / 0.5); backdrop-filter: blur(12px);
+      border-right: 1px solid hsl(var(--border)); padding: 1.5rem; position: fixed; height: 100vh;
+    }
+    .sidebar-logo { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; margin-bottom: 2rem; }
+    .sidebar-logo .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .sidebar-logo h1 {
+      font-size: 1.25rem; font-weight: 700;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-section { margin-bottom: 1.5rem; }
+    .nav-section-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: hsl(var(--muted-foreground)); padding: 0.5rem; }
+    .nav-link {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.5rem;
+      color: hsl(var(--muted-foreground)); text-decoration: none; transition: all 0.2s; margin-bottom: 0.25rem;
+    }
+    .nav-link:hover { background: hsl(var(--secondary)); color: hsl(var(--foreground)); }
+    .nav-link.active {
+      background: linear-gradient(135deg, hsl(var(--cyber-purple) / 0.2), hsl(var(--cyber-blue) / 0.2));
+      color: hsl(var(--foreground)); border: 1px solid hsl(var(--cyber-purple) / 0.3);
+    }
+    .nav-link svg { width: 20px; height: 20px; }
+    .main-content { flex: 1; margin-left: 280px; display: flex; flex-direction: column; }
+    .header {
+      background: hsl(var(--card) / 0.5); backdrop-filter: blur(12px);
+      border-bottom: 1px solid hsl(var(--border)); padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 40;
+    }
+    .header-title h2 { font-size: 1.5rem; font-weight: 700; }
+    .header-title p { color: hsl(var(--muted-foreground)); font-size: 0.875rem; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      display: flex; align-items: center; justify-content: center; font-weight: 600;
+    }
+    .page-content { padding: 2rem; flex: 1; }
+    .glass-card {
+      background: hsl(var(--card) / 0.5); backdrop-filter: blur(12px);
+      border: 1px solid hsl(var(--border)); border-radius: 1rem; padding: 1.5rem;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .stat-card {
+      background: hsl(var(--card) / 0.5); backdrop-filter: blur(12px);
+      border: 1px solid hsl(var(--border)); border-radius: 1rem; padding: 1.5rem; text-align: center;
+      transition: all 0.3s;
+    }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -20px hsl(var(--cyber-purple) / 0.3); }
+    .stat-card h3 { font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .stat-card p { color: hsl(var(--muted-foreground)); font-size: 0.875rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+    .confusion-matrix { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; max-width: 300px; margin: 1rem auto; }
+    .matrix-cell {
+      padding: 1.5rem; text-align: center; border-radius: 0.5rem; font-weight: 600;
+    }
+    .matrix-cell.tp { background: hsl(var(--success) / 0.3); color: hsl(var(--success)); }
+    .matrix-cell.fp { background: hsl(var(--destructive) / 0.3); color: hsl(var(--destructive)); }
+    .matrix-cell.fn { background: hsl(var(--warning) / 0.3); color: hsl(var(--warning)); }
+    .matrix-cell.tn { background: hsl(var(--cyber-blue) / 0.3); color: hsl(var(--cyber-blue)); }
+    .matrix-label { font-size: 0.75rem; color: hsl(var(--muted-foreground)); margin-top: 0.25rem; }
+    @media (max-width: 1024px) { .sidebar { display: none; } .main-content { margin-left: 0; } .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></div>
+        <h1>CyberShield AI</h1>
+      </div>
+      <nav>
+        <div class="nav-section">
+          <div class="nav-section-title">Main Menu</div>
+          <a href="dashboard.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>Dashboard</a>
+          <a href="scans.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>Total Scans</a>
+          <a href="threats.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>Threats</a>
+          <a href="alerts.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>Alerts</a>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Analytics</div>
+          <a href="accuracy.html" class="nav-link active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>Model Accuracy</a>
+          <a href="traffic.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>Traffic</a>
+          <a href="files.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>Recent Files</a>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">System</div>
+          <a href="settings.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>Settings</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div class="header-title">
+          <h2>Model Accuracy</h2>
+          <p>AI model performance metrics and analytics</p>
+        </div>
+        <div class="avatar">JD</div>
+      </header>
+
+      <div class="page-content">
+        <div class="stats-grid">
+          <div class="stat-card"><h3 style="color: hsl(var(--success));">98.7%</h3><p>Current Accuracy</p></div>
+          <div class="stat-card"><h3 style="color: hsl(var(--cyber-purple));">97.2%</h3><p>Precision</p></div>
+          <div class="stat-card"><h3 style="color: hsl(var(--cyber-blue));">96.8%</h3><p>Recall</p></div>
+          <div class="stat-card"><h3 style="color: hsl(var(--cyber-teal));">96.9%</h3><p>F1 Score</p></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3 style="margin-bottom: 1rem;">Accuracy Over Time</h3>
+            <canvas id="accuracyChart" height="200"></canvas>
+          </div>
+          <div class="glass-card">
+            <h3 style="margin-bottom: 1rem;">Precision & Recall</h3>
+            <canvas id="prChart" height="200"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3 style="margin-bottom: 1rem;">Confusion Matrix</h3>
+            <div class="confusion-matrix">
+              <div class="matrix-cell tp">847<div class="matrix-label">True Positive</div></div>
+              <div class="matrix-cell fp">12<div class="matrix-label">False Positive</div></div>
+              <div class="matrix-cell fn">8<div class="matrix-label">False Negative</div></div>
+              <div class="matrix-cell tn">11,980<div class="matrix-label">True Negative</div></div>
+            </div>
+          </div>
+          <div class="glass-card">
+            <h3 style="margin-bottom: 1rem;">Model Information</h3>
+            <div style="space-y: 1rem;">
+              <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid hsl(var(--border));">
+                <span style="color: hsl(var(--muted-foreground));">Model Version</span><span>v2.4.1</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid hsl(var(--border));">
+                <span style="color: hsl(var(--muted-foreground));">Last Training</span><span>Dec 10, 2024</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid hsl(var(--border));">
+                <span style="color: hsl(var(--muted-foreground));">Training Samples</span><span>1.2M</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid hsl(var(--border));">
+                <span style="color: hsl(var(--muted-foreground));">Detection Rate</span><span>99.1%</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.75rem 0;">
+                <span style="color: hsl(var(--muted-foreground));">False Positive Rate</span><span>0.1%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Accuracy Chart
+    new Chart(document.getElementById('accuracyChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [{
+          label: 'Accuracy %',
+          data: [95.2, 95.8, 96.1, 96.5, 97.0, 97.3, 97.6, 97.9, 98.2, 98.4, 98.5, 98.7],
+          borderColor: 'hsl(142, 76%, 36%)',
+          backgroundColor: 'hsla(142, 76%, 36%, 0.1)',
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: 'hsl(215, 20%, 65%)' } } },
+        scales: {
+          x: { grid: { color: 'hsla(217, 33%, 17%, 0.5)' }, ticks: { color: 'hsl(215, 20%, 65%)' } },
+          y: { min: 94, max: 100, grid: { color: 'hsla(217, 33%, 17%, 0.5)' }, ticks: { color: 'hsl(215, 20%, 65%)' } }
+        }
+      }
+    });
+
+    // Precision & Recall Chart
+    new Chart(document.getElementById('prChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Precision', 'Recall', 'F1 Score'],
+        datasets: [{
+          label: 'Score %',
+          data: [97.2, 96.8, 96.9],
+          backgroundColor: ['hsl(262, 83%, 58%)', 'hsl(199, 89%, 48%)', 'hsl(172, 66%, 50%)'],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: 'hsl(215, 20%, 65%)' } },
+          y: { min: 90, max: 100, grid: { color: 'hsla(217, 33%, 17%, 0.5)' }, ticks: { color: 'hsl(215, 20%, 65%)' } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

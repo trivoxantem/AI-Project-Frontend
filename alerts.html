@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerts - CyberShield AI</title>
+  <style>
+    :root {
+      --background: 222 47% 6%;
+      --foreground: 210 40% 98%;
+      --card: 222 47% 8%;
+      --secondary: 217 33% 17%;
+      --muted-foreground: 215 20% 65%;
+      --border: 217 33% 17%;
+      --success: 142 76% 36%;
+      --warning: 38 92% 50%;
+      --destructive: 0 84% 60%;
+      --cyber-purple: 262 83% 58%;
+      --cyber-blue: 199 89% 48%;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, hsl(222 47% 6%) 0%, hsl(222 47% 11%) 50%, hsl(262 47% 11%) 100%);
+      color: hsl(var(--foreground));
+      min-height: 100vh;
+    }
+    .app-container { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 280px; background: hsl(var(--card) / 0.5); backdrop-filter: blur(12px);
+      border-right: 1px solid hsl(var(--border)); padding: 1.5rem; position: fixed; height: 100vh;
+    }
+    .sidebar-logo { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; margin-bottom: 2rem; }
+    .sidebar-logo .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .sidebar-logo h1 {
+      font-size: 1.25rem; font-weight: 700;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-section { margin-bottom: 1.5rem; }
+    .nav-section-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: hsl(var(--muted-foreground)); padding: 0.5rem; }
+    .nav-link {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.5rem;
+      color: hsl(var(--muted-foreground)); text-decoration: none; transition: all 0.2s; margin-bottom: 0.25rem;
+    }
+    .nav-link:hover { background: hsl(var(--secondary)); color: hsl(var(--foreground)); }
+    .nav-link.active {
+      background: linear-gradient(135deg, hsl(var(--cyber-purple) / 0.2), hsl(var(--cyber-blue) / 0.2));
+      color: hsl(var(--foreground)); border: 1px solid hsl(var(--cyber-purple) / 0.3);
+    }
+    .nav-link svg { width: 20px; height: 20px; }
+    .main-content { flex: 1; margin-left: 280px; display: flex; flex-direction: column; }
+    .header {
+      background: hsl(var(--card) / 0.5); backdrop-filter: blur(12px);
+      border-bottom: 1px solid hsl(var(--border)); padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 40;
+    }
+    .header-title h2 { font-size: 1.5rem; font-weight: 700; }
+    .header-title p { color: hsl(var(--muted-foreground)); font-size: 0.875rem; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue)));
+      display: flex; align-items: center; justify-content: center; font-weight: 600;
+    }
+    .page-content { padding: 2rem; flex: 1; }
+    .filters { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .filter-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid hsl(var(--border));
+      background: transparent; color: hsl(var(--foreground)); cursor: pointer; transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: linear-gradient(135deg, hsl(var(--cyber-purple)), hsl(var(--cyber-blue))); border-color: transparent;
+    }
+    .unread-badge {
+      display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;
+      background: hsl(var(--secondary) / 0.5); border-radius: 0.5rem;
+    }
+    .alert-card {
+      background: hsl(var(--card) / 0.5); backdrop-filter: blur(12px);
+      border: 1px solid hsl(var(--border)); border-radius: 1rem; padding: 1rem 1.5rem;
+      margin-bottom: 0.75rem; display: flex; gap: 1rem; align-items: flex-start; transition: all 0.2s;
+    }
+    .alert-card:hover { transform: scale(1.005); }
+    .alert-card.unread { border-left: 4px solid hsl(var(--cyber-purple)); }
+    .alert-card.unread.critical { border-left-color: hsl(var(--destructive)); }
+    .alert-card.unread.warning { border-left-color: hsl(var(--warning)); }
+    .alert-card.unread.info { border-left-color: hsl(var(--cyber-blue)); }
+    .alert-card.unread.success { border-left-color: hsl(var(--success)); }
+    .alert-icon {
+      width: 40px; height: 40px; border-radius: 0.5rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .alert-icon.critical { background: hsl(var(--destructive) / 0.2); color: hsl(var(--destructive)); }
+    .alert-icon.warning { background: hsl(var(--warning) / 0.2); color: hsl(var(--warning)); }
+    .alert-icon.info { background: hsl(var(--cyber-blue) / 0.2); color: hsl(var(--cyber-blue)); }
+    .alert-icon.success { background: hsl(var(--success) / 0.2); color: hsl(var(--success)); }
+    .alert-content { flex: 1; min-width: 0; }
+    .alert-title { font-weight: 600; margin-bottom: 0.25rem; }
+    .alert-desc { color: hsl(var(--muted-foreground)); font-size: 0.875rem; margin-bottom: 0.25rem; }
+    .alert-time { color: hsl(var(--muted-foreground)); font-size: 0.75rem; }
+    .alert-actions { display: flex; gap: 0.25rem; }
+    .action-btn {
+      width: 32px; height: 32px; border-radius: 0.5rem; border: none;
+      background: transparent; color: hsl(var(--foreground)); cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .action-btn:hover { background: hsl(var(--secondary)); }
+    .action-btn.delete:hover { color: hsl(var(--destructive)); }
+    .empty-state {
+      text-align: center; padding: 3rem;
+      background: hsl(var(--card) / 0.5); border-radius: 1rem; border: 1px solid hsl(var(--border));
+    }
+    .empty-state svg { width: 48px; height: 48px; color: hsl(var(--muted-foreground)); margin-bottom: 1rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;
+      border-radius: 0.5rem; font-weight: 500; cursor: pointer; border: 1px solid hsl(var(--border));
+      background: transparent; color: hsl(var(--foreground)); transition: all 0.2s;
+    }
+    .btn:hover { background: hsl(var(--secondary)); }
+    @media (max-width: 1024px) { .sidebar { display: none; } .main-content { margin-left: 0; } }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></div>
+        <h1>CyberShield AI</h1>
+      </div>
+      <nav>
+        <div class="nav-section">
+          <div class="nav-section-title">Main Menu</div>
+          <a href="dashboard.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>Dashboard</a>
+          <a href="scans.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>Total Scans</a>
+          <a href="threats.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>Threats</a>
+          <a href="alerts.html" class="nav-link active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>Alerts</a>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">Analytics</div>
+          <a href="accuracy.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>Model Accuracy</a>
+          <a href="traffic.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>Traffic</a>
+          <a href="files.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>Recent Files</a>
+        </div>
+        <div class="nav-section">
+          <div class="nav-section-title">System</div>
+          <a href="settings.html" class="nav-link"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>Settings</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div class="header-title">
+          <h2>Alerts</h2>
+          <p>System notifications and security alerts</p>
+        </div>
+        <div class="avatar">JD</div>
+      </header>
+
+      <div class="page-content">
+        <div class="filters">
+          <div class="unread-badge">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+            <span><strong id="unreadCount">3</strong> unread</span>
+          </div>
+          <div class="filter-btns">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="unread">Unread</button>
+            <button class="filter-btn" data-filter="critical">Critical</button>
+            <button class="filter-btn" data-filter="warning">Warning</button>
+            <button class="filter-btn" data-filter="info">Info</button>
+          </div>
+        </div>
+
+        <button class="btn" id="markAllRead" style="margin-bottom: 1rem;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          Mark all as read
+        </button>
+
+        <div id="alertsList">
+          <div class="alert-card unread critical" data-type="critical">
+            <div class="alert-icon critical">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <div class="alert-content">
+              <div class="alert-title">Critical Threat Detected</div>
+              <div class="alert-desc">Trojan.GenericKD detected in setup.exe - Immediate action required</div>
+              <div class="alert-time">5 minutes ago</div>
+            </div>
+            <div class="alert-actions">
+              <button class="action-btn mark-read" title="Mark as read"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button>
+              <button class="action-btn delete" title="Dismiss"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+          </div>
+
+          <div class="alert-card unread warning" data-type="warning">
+            <div class="alert-icon warning">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <div class="alert-content">
+              <div class="alert-title">Suspicious Activity Detected</div>
+              <div class="alert-desc">Unusual network traffic pattern detected from workstation PC-007</div>
+              <div class="alert-time">1 hour ago</div>
+            </div>
+            <div class="alert-actions">
+              <button class="action-btn mark-read" title="Mark as read"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button>
+              <button class="action-btn delete" title="Dismiss"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+          </div>
+
+          <div class="alert-card unread info" data-type="info">
+            <div class="alert-icon info">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div class="alert-content">
+              <div class="alert-title">Model Update Available</div>
+              <div class="alert-desc">New AI model version 2.4.1 is ready for deployment with improved accuracy</div>
+              <div class="alert-time">3 hours ago</div>
+            </div>
+            <div class="alert-actions">
+              <button class="action-btn mark-read" title="Mark as read"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button>
+              <button class="action-btn delete" title="Dismiss"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+          </div>
+
+          <div class="alert-card" data-type="success">
+            <div class="alert-icon success">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div class="alert-content">
+              <div class="alert-title">Scan Completed Successfully</div>
+              <div class="alert-desc">Weekly system scan completed - 2,847 files scanned, no threats found</div>
+              <div class="alert-time">Yesterday</div>
+            </div>
+            <div class="alert-actions">
+              <button class="action-btn delete" title="Dismiss"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function updateUnreadCount() {
+      const count = document.querySelectorAll('.alert-card.unread').length;
+      document.getElementById('unreadCount').textContent = count;
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.alert-card').forEach(card => {
+          if (filter === 'all') card.style.display = 'flex';
+          else if (filter === 'unread') card.style.display = card.classList.contains('unread') ? 'flex' : 'none';
+          else card.style.display = card.dataset.type === filter ? 'flex' : 'none';
+        });
+      });
+    });
+
+    document.querySelectorAll('.mark-read').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.closest('.alert-card').classList.remove('unread');
+        btn.remove();
+        updateUnreadCount();
+      });
+    });
+
+    document.querySelectorAll('.action-btn.delete').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.alert-card');
+        card.style.opacity = '0';
+        card.style.transform = 'translateX(100%)';
+        setTimeout(() => { card.remove(); updateUnreadCount(); }, 300);
+      });
+    });
+
+    document.getElementById('markAllRead').addEventListener('click', () => {
+      document.querySelectorAll('.alert-card.unread').forEach(card => {
+        card.classList.remove('unread');
+        card.querySelector('.mark-read')?.remove();
+      });
+      updateUnreadCount();
+    });
+  </script>
+</body>
+</html>
